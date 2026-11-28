@@ -7,7 +7,8 @@ Clone the repository and open it in Overleaf or your editor. The compiler must b
 ```text
 .
 ├── main.tex              title page settings, list of sections
-├── lab-report.cls
+├── lab-report.cls        lab report class: page layout, running heads, contents
+├── lr-core.sty           shared style, loaded by the class
 ├── references.bib
 ├── sections/
 │   ├── abstract.tex
@@ -27,7 +28,7 @@ Clone the repository and open it in Overleaf or your editor. The compiler must b
         └── placeholder-logo.pdf
 ```
 
-You only ever edit `main.tex`, the files in `sections/` and `references.bib`, and add your own files to `figures/`, `code/` and `assets/`.
+You only ever edit `main.tex`, the files in `sections/` and `references.bib`, and add your own files to `figures/`, `code/` and `assets/`. Keep `lab-report.cls` and `lr-core.sty` next to `main.tex`.
 
 ## Title page
 
