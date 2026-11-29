@@ -1,0 +1,55 @@
+# Copies the class files into the template repositories whenever they change
+# on main. Each template has a deploy key with write access; its private key
+# is stored here as a secret (LAB_REPORT_TEMPLATE_KEY, HANDOUT_TEMPLATE_KEY).
+name: Sync templates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - lab-report.cls
+      - handout.cls
+      - handout.lua
+      - core.sty
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: citystomper/lab-report-template
+            key: LAB_REPORT_TEMPLATE_KEY
+            files: lab-report.cls core.sty
+          - repo: citystomper/handout-template
+            key: HANDOUT_TEMPLATE_KEY
+            files: handout.cls handout.lua core.sty
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: classes
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ssh-key: ${{ secrets[matrix.key] }}
+          path: template
+      - name: Copy and push
+        working-directory: template
+        env:
+          FILES: ${{ matrix.files }}
+        run: |
+          for f in $FILES; do cp "../classes/$f" .; done
+          git add $FILES
+          if git diff --cached --quiet; then
+            echo "Classes are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync classes from latex-classes@${GITHUB_SHA::7}"
+          git push
