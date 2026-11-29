@@ -1,4 +1,4 @@
-%% lr-core.sty -- shared style of the lab-report document classes
+%% core.sty -- shared style of the lab-report and handout classes
 %% (fonts, typesetting, title block, headings, lists, captions, tables,
 %% footnotes, maths, code, bibliography, links). Loaded by the classes
 %% right after their base class; page geometry, running heads and the
@@ -10,7 +10,7 @@
 %% This work may be distributed and/or modified under the conditions of the
 %% LaTeX Project Public License, version 1.3c or later (see LICENSE).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{lr-core}[2026/11/29 v1.0 Shared style of the lab-report classes]
+\ProvidesPackage{core}[2026/11/29 v1.0 Shared style of the lab-report and handout classes]
 
 % ============================================================================
 %  1. Fonts and sizes
@@ -148,7 +148,7 @@
 \newcommand\lr@headwidth{\lr@titlewidth}
 \newcommand\lr@logomaxwidth{0.4\dimexpr\lr@headwidth\relax}
 % Code at the start of the title line, in horizontal mode once a class
-% puts something there (lr-handout: the table of contents in the margin).
+% puts something there (handout: the table of contents in the margin).
 \newcommand\lr@titlehook{}
 
 % ---- Interface -------------------------------------------------------------
@@ -239,7 +239,7 @@
 \renewcommand\author[2][]{%
   \stepcounter{lr@authors}%
   \ifnum\value{lr@authors}>3
-    \PackageError{lr-core}{Too many authors}%
+    \PackageError{core}{Too many authors}%
       {This template supports at most three authors.}%
   \fi
   \expandafter\gdef\csname lr@author@\the\value{lr@authors}\endcsname

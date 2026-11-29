@@ -1,14 +1,14 @@
-%% lr-handout.cls -- document class with a margin column for side notes,
-%% margin figures and captions, in the style of lab-report (working name).
+%% handout.cls -- document class with a margin column for side notes,
+%% margin figures and captions, in the style of lab-report.
 %% Layout inspired by Edward Tufte's handouts; the code is written from
-%% scratch on top of lr-core.sty. Needs LuaLaTeX (margin layout in
-%% lr-margin.lua).
+%% scratch on top of core.sty. Needs LuaLaTeX (margin layout in
+%% handout.lua).
 %%
 %% Copyright (C) 2026 citystomper
 %% This work may be distributed and/or modified under the conditions of the
 %% LaTeX Project Public License, version 1.3c or later (see LICENSE).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{lr-handout}[2026/11/29 v0.1 Handout with margin column]
+\ProvidesClass{handout}[2026/11/29 v0.1 Handout with margin column]
 
 % ============================================================================
 %  1. Base class, options and shared style
@@ -27,29 +27,29 @@
 \newif\iflr@margintoc
 \def\lr@margincites{first}
 \def\lr@margincitestyle{short}
-\DeclareKeys[lr-handout]{
+\DeclareKeys[handout]{
   margintoc.if          = lr@margintoc,
   margincites.store     = \lr@margincites,
   margincitestyle.store = \lr@margincitestyle,
   unknown.code          = \PassOptionsToClass{\CurrentOption}{article},
 }
-\ProcessKeyOptions[lr-handout]
+\ProcessKeyOptions[handout]
 % \lr@checkchoice{option}{value}{allowed values}
 \newcommand\lr@checkchoice[3]{%
   \edef\@tempa{\noexpand\in@{,#2,}{,#3,}}\@tempa
   \ifin@\else
-    \ClassError{lr-handout}{Unknown value `#2' for option #1}
+    \ClassError{handout}{Unknown value `#2' for option #1}
       {Allowed values: #3.}%
   \fi}
 \lr@checkchoice{margincites}{\lr@margincites}{none,first,all}
 \lr@checkchoice{margincitestyle}{\lr@margincitestyle}{short,full}
 \LoadClass[a4paper,10pt,oneside]{article}
 \ifdefined\directlua\else
-  \ClassError{lr-handout}{This class needs LuaLaTeX}
+  \ClassError{handout}{This class needs LuaLaTeX}
     {Compile the document with lualatex.}
 \fi
 % Before the geometry: heightrounded needs the final \baselineskip.
-\RequirePackage{lr-core}
+\RequirePackage{core}
 
 % ============================================================================
 %  2. Page layout
@@ -83,9 +83,9 @@
 % below it.
 \let\lr@includelogo@\lr@includelogo
 \renewcommand\lr@includelogo{%
-  \vbox{\directlua{lrmargin.blockstart()}%
+  \vbox{\directlua{handoutmargin.blockstart()}%
     \hbox{\lr@includelogo@}%
-    \directlua{lrmargin.blockend()}}}
+    \directlua{handoutmargin.blockend()}}}
 
 % ============================================================================
 %  3. Running heads
@@ -100,7 +100,7 @@
   \let\@mkboth\@gobbletwo
   \def\sectionmark##1{\markboth{##1}{##1}}%
   \let\subsectionmark\@gobble}
-% Title page: head from lr-core, page number centred like on the other pages.
+% Title page: head from core.sty, page number centred like on the other pages.
 \let\lr@ps@titlepage\ps@titlepage
 \def\ps@titlepage{%
   \lr@ps@titlepage
@@ -112,14 +112,22 @@
 % ============================================================================
 % Everything in the margin is an "item": a box typeset where it is called,
 % plus an invisible marker at that point of the text. When a page is
-% shipped out, lr-margin.lua reads the positions of the markers on the
+% shipped out, handout.lua reads the positions of the markers on the
 % page and arranges all items in the margin without overlaps:
 %   - captions stay beside their figure or table (pinned),
 %   - notes keep their order and are pushed down, or up at the page
 %     bottom; what does not fit moves to the next page,
 %   - full-width text and figures keep the margin beside them free.
 % This works anywhere, also inside tables, minipages and floats.
-\directlua{require("lr-margin")}
+%
+% handout.lua is looked up like a TeX file, so it is found wherever the
+% class is (require() searches the Lua path, which may not include it).
+\IfFileExists{handout.lua}
+  {\directlua{dofile(kpse.find_file("handout.lua", "tex"))}}
+  {\ClassError{handout}{handout.lua not found}
+     {Put handout.lua next to handout.cls.}}
+\directlua{if not handoutmargin then
+  tex.error("Class handout Error: handout.lua did not load") end}
 
 \newcommand\lr@marginfont{\normalfont\smallprintfont}
 \RequirePackage{ragged2e}
@@ -138,15 +146,15 @@
 \newcommand\lr@additem[4]{%
   \global\advance\lr@itemid\@ne
   \setbox\lr@itembox\vbox{\lr@marginsetup#4}%
-  \directlua{lrmargin.store(\the\lr@itemid, \number\lr@itembox, "#1",
+  \directlua{handoutmargin.store(\the\lr@itemid, \number\lr@itembox, "#1",
     \number\dimexpr#2\relax, #3)}%
-  \directlua{lrmargin.mark(\the\lr@itemid)}}
+  \directlua{handoutmargin.mark(\the\lr@itemid)}}
 % \lr@tomargin{offset}{content}: a note at the current point of the text.
 \newcommand\lr@tomargin[2]{%
   \ifvmode\lr@additem{top}{#1}{false}{#2}\else\lr@additem{base}{#1}{false}{#2}\fi}
 
 \AddToHook{shipout/before}{%
-  \directlua{lrmargin.shipout(\number\ShipoutBox,
+  \directlua{handoutmargin.shipout(\number\ShipoutBox,
     \number\dimexpr\topmargin+\headheight+\headsep\relax,
     \number\dimexpr\topmargin+\headheight+\headsep+\textheight\relax,
     \number\dimexpr\oddsidemargin+\textwidth+\marginparsep\relax,
@@ -154,10 +162,10 @@
 % Margin material that did not fit on the last page gets pages of its own
 % rather than being lost.
 \newcommand\lr@flushmargin{%
-  \directlua{if lrmargin.pending() then
+  \directlua{if handoutmargin.pending() then
     tex.sprint("\string\\csname lr@marginpage\string\\endcsname") end}}
 \newcommand\lr@marginpage{%
-  \ClassWarningNoLine{lr-handout}{Added a page for margin notes that did
+  \ClassWarningNoLine{handout}{Added a page for margin notes that did
     not fit on the last page}%
   % \c@page is not always stepped after the last page: continue from the
   % number of the page shipped last
@@ -165,7 +173,7 @@
   \null\clearpage\lr@flushmargin}
 \newcommand\lr@lastpage{0}
 \AddToHook{shipout/before}{\xdef\lr@lastpage{\the\c@page}}
-\AddToHook{enddocument/afterlastpage}{\lr@flushmargin\directlua{lrmargin.finish()}}
+\AddToHook{enddocument/afterlastpage}{\lr@flushmargin\directlua{handoutmargin.finish()}}
 
 % ---- Side notes and margin notes -------------------------------------------
 % \sidenote[offset]{text}: numbered note in the margin; shares its counter
@@ -294,9 +302,9 @@
 \newcommand\lr@endmarginfloat{%
   \egroup
   \global\advance\lr@itemid\@ne
-  \directlua{lrmargin.store(\the\lr@itemid, \number\lr@itembox, "top",
+  \directlua{handoutmargin.store(\the\lr@itemid, \number\lr@itembox, "top",
     \number\dimexpr\lr@mfoffset-\lr@capheight\relax, false)}%
-  \directlua{lrmargin.mark(\the\lr@itemid)}}
+  \directlua{handoutmargin.mark(\the\lr@itemid)}}
 \NewDocumentEnvironment{marginfigure}{O{0pt}}
   {\lr@marginfloat{figure}{#1}}{\lr@endmarginfloat}
 \NewDocumentEnvironment{margintable}{O{0pt}}
@@ -346,9 +354,9 @@
   \egroup
   \ifvoid\lr@capbox\else
     \global\advance\lr@itemid\@ne
-    \directlua{lrmargin.store(\the\lr@itemid, \number\lr@capbox, "base",
+    \directlua{handoutmargin.store(\the\lr@itemid, \number\lr@capbox, "base",
       \number\lr@margincapheight, true)}%
-    \directlua{lrmargin.mark(\the\lr@itemid)}%
+    \directlua{handoutmargin.mark(\the\lr@itemid)}%
   \fi
   \box\lr@floatbox}
 \renewenvironment{figure}[1][tbp]
@@ -363,9 +371,9 @@
     \hsize\lr@fullwidth \linewidth\hsize \@parboxrestore}
 \newcommand\lr@fullfloatend{%
   \egroup
-  \directlua{lrmargin.blockstart()}%
+  \directlua{handoutmargin.blockstart()}%
   \hb@xt@\textwidth{\box\lr@floatbox\hss}%
-  \directlua{lrmargin.blockend()}}
+  \directlua{handoutmargin.blockend()}}
 \renewenvironment{figure*}[1][tbp]
   {\@float{figure}[#1]\lr@fullfloatbegin}{\lr@fullfloatend\end@float}
 \renewenvironment{table*}[1][tbp]
@@ -373,12 +381,12 @@
 
 % ---- Text over the full width --------------------------------------------------
 \newenvironment{fullwidth}
-  {\par\directlua{lrmargin.blockstart()}%
+  {\par\directlua{handoutmargin.blockstart()}%
    \list{}{\leftmargin\z@ \rightmargin-\lr@overhang
      \listparindent\parindent \itemindent\parindent
      \parsep\parskip \topsep\z@ \partopsep\z@}%
    \item\relax}
-  {\endlist\par\directlua{lrmargin.blockend()}}
+  {\endlist\par\directlua{handoutmargin.blockend()}}
 
 % ============================================================================
 %  5. Table of contents in the margin

@@ -2,7 +2,7 @@
 %% Derived from the Cambridge University Press "Data/Math" journal template
 %% (CUP-JNL-DTM.cls, LPPL 1.3c, available from CUP's author templates):
 %% reduced to its layout and adapted for lab reports.
-%% The shared style (fonts, title block, headings, ...) is in lr-core.sty;
+%% The shared style (fonts, title block, headings, ...) is in core.sty;
 %% this file only adds what is specific to the lab report.
 %%
 %% Copyright (C) 2026 citystomper
@@ -18,7 +18,7 @@
 \ProcessOptions\relax
 \LoadClass[a4paper,10pt,oneside]{article}
 % Before the geometry: heightrounded needs the final \baselineskip.
-\RequirePackage{lr-core}
+\RequirePackage{core}
 
 % ============================================================================
 %  2. Page layout

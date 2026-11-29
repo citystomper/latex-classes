@@ -1,20 +1,19 @@
 % !TeX program = lualatex
-% Stress test for lr-handout.cls: provokes every hard case of the margin
+% Stress test for handout.cls: provokes every hard case of the margin
 % column. Build and check from the repository root with:  sh tests/run.sh
 % Each case is a \section "Tn ..." so findings can be located.
-\documentclass[margintoc]{lr-handout}
+\documentclass[margintoc]{handout}
 
 % a large logo reaching into the text area: the margin contents must go
 % below it
 \logo[height=3cm]{example-image-1x1}
-\infoline{\textit{Stresstest}, lr-handout.cls}
+\infoline{\textit{Stresstest}, handout.cls}
 \date{\today}
 \documenttype{HANDOUT}
 \title[Stresstest]{Stresstest der Randspalte}
 \subtitle{Jeder Abschnitt provoziert einen schwierigen Fall}
 \author{Vorname Nachname}
 
-\addbibresource{references.bib}
 \addbibresource{tests/stress.bib}
 \usepackage{blindtext}
 

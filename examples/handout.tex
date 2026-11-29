@@ -1,5 +1,5 @@
 % !TeX program = lualatex
-% Example handout for lr-handout.cls. Every section shows one group of
+% Example handout for handout.cls. Every section shows one group of
 % features and explains in its own text how to use them.
 %
 % Class options (all optional):
@@ -10,17 +10,17 @@
 %              =none       never
 %   margincitestyle=short  short reference in the margin (default), or
 %                  =full   the full entry as in the bibliography
-\documentclass[margintoc]{lr-handout}
+\documentclass[margintoc]{handout}
 
 % ---- Title -------------------------------------------------------------------
 % Same commands as in lab-report; anything left out is not printed.
-% \logo{assets/logos/placeholder-logo} % top of the margin column
+% \logo{assets/logo} % top of the margin column
 \emblem[width=0.85\paperwidth, color=black!2, right=0.23, bottom=0.1]{assets/lmu-siegel}
 \infoline{\textit{Proseminar Typografie}, Sitzung 3}
 \date{\today}
 \documenttype{HANDOUT}
 \title[Beispiel-Handout]{Text mit Randspalte}
-\subtitle{Alle Funktionen von \texttt{lr-handout} an einem Beispiel}
+\subtitle{Alle Funktionen von \texttt{handout} an einem Beispiel}
 \author[1]{Vorname Nachname}
 \affiliation[1]{Fakultät für Physik, Ludwig-Maximilians-Universität München}
 
@@ -34,7 +34,7 @@
 \maketitle
 
 \begin{abstract}
-Dieses Handout führt alle Funktionen der Klasse \texttt{lr-handout} vor
+Dieses Handout führt alle Funktionen der Klasse \texttt{handout} vor
 und erklärt sie zugleich. Der Text steht in einer schmalen Spalte, daneben
 liegt eine Randspalte für Anmerkungen, Abbildungen, Beschriftungen und
 Quellen. Das Layout ist von den Handouts Edward Tuftes

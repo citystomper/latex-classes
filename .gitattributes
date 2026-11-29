@@ -1,8 +1,0 @@
-# Left out of GitHub's "Download ZIP" (git archive), so the ZIP holds only
-# the files a report needs. "Use this template" still copies everything.
-README.md       export-ignore
-DOCS.md         export-ignore
-tests/          export-ignore
-docs/           export-ignore
-.gitattributes  export-ignore
-.gitignore      export-ignore
