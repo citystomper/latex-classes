@@ -2,7 +2,7 @@
 
 Document classes for my university documents, compiled with LuaLaTeX.
 
-**`lab-report`**, example [`examples/lab-report.tex`](examples/lab-report.tex)
+**`lab-report`**, example [`examples/lab-report.tex`](examples/lab-report.tex), template [lab-report-template](https://github.com/citystomper/lab-report-template)
 
 <p>
   <img src="docs/preview-title-page.png" width="49%" alt="Lab report: title page">
