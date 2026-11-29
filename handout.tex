@@ -4,7 +4,7 @@
 %
 % Class options (all optional):
 %   margintoc              table of contents in the margin, beside the
-%                          first \section
+%                          title (or the first \section if there is a logo)
 %   margincites=first      reference in the margin at the first citation of
 %              =all        a source (default), at every citation, or
 %              =none       never
@@ -48,10 +48,11 @@ Zeichen pro Zeile, ein angenehmes Maß zum Lesen~\cite{bringhurst_elements_2012}
 Rechts daneben liegt die Randspalte. Titel, Kopf- und Fußzeile, breite
 Abbildungen und das Literaturverzeichnis reichen über beide Spalten.
 
-Neben dieser Überschrift steht das Inhaltsverzeichnis im Rand. Es erscheint
-mit der Klassenoption \texttt{margintoc} automatisch neben der ersten
-\cmd{section}, die erste Zeile auf Höhe der Überschrift. Mit
-\cmd{margintoc} lässt es sich auch von Hand an eine andere Stelle setzen.
+Das Inhaltsverzeichnis im Rand setzt die Klassenoption
+\texttt{margintoc} automatisch: neben den Titel, oder neben die erste
+\cmd{section}, wenn oben rechts ein Logo steht. Seine Überschrift steht
+auf Höhe der Titelzeile bzw. der Überschrift. Mit \cmd{margintoc} lässt
+es sich auch von Hand an eine andere Stelle setzen.
 
 Alles in der Randspalte wird beim Ausgeben jeder Seite neu angeordnet:
 Nichts überlappt, Beschriftungen bleiben neben ihrer Abbildung, und was

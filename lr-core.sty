@@ -147,6 +147,9 @@
 \newcommand\lr@titlewidth{\textwidth}
 \newcommand\lr@headwidth{\lr@titlewidth}
 \newcommand\lr@logomaxwidth{0.4\dimexpr\lr@headwidth\relax}
+% Code at the start of the title line, in horizontal mode once a class
+% puts something there (lr-handout: the table of contents in the margin).
+\newcommand\lr@titlehook{}
 
 % ---- Interface -------------------------------------------------------------
 % No content defaults except \title; unset items are omitted.
@@ -316,7 +319,7 @@
         \expandafter\letterspacetwty\expandafter{\lr@doctype}\hfill}%
       \vskip15.5pt
     \fi
-    {\Titlefont\@title\par}%
+    {\Titlefont\lr@titlehook\@title\par}%
     \ifx\lr@subtitle\@empty\else
       \vskip3pt
       {\Subtitlefont\lr@subtitle\par}%

@@ -36,7 +36,7 @@ Set in the preamble, printed by `\maketitle`. Anything left out (except `\title`
 
 | Option | |
 |---|---|
-| `margintoc` | table of contents in the margin, beside the first `\section` |
+| `margintoc` | table of contents in the margin, beside the title; with a logo beside the first `\section` |
 | `margincites=first` | reference in the margin at the first citation of a source (default) |
 | `margincites=all` | … at every citation |
 | `margincites=none` | never |

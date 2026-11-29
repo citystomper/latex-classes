@@ -14,8 +14,9 @@
 %  1. Base class, options and shared style
 % ============================================================================
 % Class options (key=value):
-%   margintoc              table of contents in the margin, beside the
-%                          first \section
+%   margintoc              table of contents in the margin, level with
+%                          the title, or with the first \section if there
+%                          is a logo
 %   margincites=first      reference in the margin at the first citation
 %                          of a source (default),
 %              =all        at every citation,
@@ -375,9 +376,8 @@
 % ============================================================================
 %  5. Table of contents in the margin
 % ============================================================================
-% \margintoc[offset]: sections with page numbers. With the class option
-% margintoc it is placed automatically beside the first \section heading,
-% first lines level.
+% \margintoc[offset]: heading and sections with page numbers, the heading
+% on the line where it is called.
 \RequirePackage{etoc}
 \newcommand\lr@margintocentry{%
   \begingroup
@@ -388,13 +388,23 @@
   \endgroup}
 \newcommand\margintoc[1][0pt]{%
   \lr@tomargin{#1}{%
+    {\bfseries\contentsname\par}%
+    \vskip3pt
     \etocsetnexttocdepth{section}%
     \etocsettocstyle{}{}%
     \etocsetstyle{section}{}{}{\lr@margintocentry}{}%
     \tableofcontents}}
+% With the option margintoc the heading of the contents is level with
+% the title if there is no logo (which would take the top of the margin),
+% else with the first \section.
 \iflr@margintoc
-  % The first paragraph a \section starts is its heading.
-  \AddToHookNext{cmd/section/before}{\AddToHookNext{para/begin}{\margintoc}}
+  \AtBeginDocument{%
+    \ifx\lr@logo\@empty
+      \def\lr@titlehook{\leavevmode\margintoc}%
+    \else
+      % the first paragraph a \section starts is its heading
+      \AddToHookNext{cmd/section/before}{\AddToHookNext{para/begin}{\margintoc}}%
+    \fi}
 \fi
 
 % ============================================================================
