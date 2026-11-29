@@ -9,7 +9,7 @@ Document classes for my university documents, compiled with LuaLaTeX.
   <img src="docs/preview-content-page.png" width="49%" alt="Lab report: content page">
 </p>
 
-**`handout`**, example [`examples/handout.tex`](examples/handout.tex)
+**`handout`**, example [`examples/handout.tex`](examples/handout.tex), template [handout-template](https://github.com/citystomper/handout-template)
 
 <p>
   <img src="docs/preview-handout-1.png" width="49%" alt="Handout: first page">
