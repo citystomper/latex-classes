@@ -140,9 +140,13 @@
 \RequirePackage{graphicx}
 \RequirePackage{soul}
 
-% Width of the title-page head and the title block. A class with a margin
-% column can widen it, e.g. to \dimexpr\textwidth+\marginparsep+\marginparwidth\relax.
+% Widths a class may redefine (e.g. one with a margin column):
+%   \lr@titlewidth    title block (document type, title, authors)
+%   \lr@headwidth     title-page head (info line left, logo right)
+%   \lr@logomaxwidth  largest logo width
 \newcommand\lr@titlewidth{\textwidth}
+\newcommand\lr@headwidth{\lr@titlewidth}
+\newcommand\lr@logomaxwidth{0.4\dimexpr\lr@headwidth\relax}
 
 % ---- Interface -------------------------------------------------------------
 % No content defaults except \title; unset items are omitted.
@@ -152,12 +156,12 @@
 \documenttype{}
 
 % \infoline{free text}: first line of the title-page head, e.g. course,
-% experiment and group. Wraps after half the title width (the logo is at
-% most 0.4\lr@titlewidth wide, so the two never meet); \\ breaks manually.
+% experiment and group. Wraps after half the head width (the logo is at
+% most 0.4\lr@headwidth wide, so the two never meet); \\ breaks manually.
 % Also used as the PDF subject.
 \newcommand*\infoline[1]{\gdef\lr@infoline{#1}}
 \infoline{}
-\newcommand\lr@infolinewidth{0.5\dimexpr\lr@titlewidth\relax}
+\newcommand\lr@infolinewidth{0.5\dimexpr\lr@headwidth\relax}
 
 % \logo[includegraphics options]{file}
 % Default height 18.82pt: rendered height of the original CUP logo.
@@ -167,7 +171,7 @@
 \newcommand\lr@includelogo{%
   \begingroup
     \edef\x{\endgroup\noexpand\includegraphics[height=18.82pt,
-      width=0.4\dimexpr\noexpand\lr@titlewidth\relax, keepaspectratio,
+      width=\noexpand\lr@logomaxwidth, keepaspectratio,
       \unexpanded\expandafter{\lr@logoopts}]{\unexpanded\expandafter{\lr@logo}}}%
   \x}
 
@@ -372,9 +376,9 @@
 %  5. Title page style
 % ============================================================================
 \def\ps@titlepage{%
-  \def\@oddhead{\hbox to\lr@titlewidth{%
-    \vbox to\z@{\vskip-7pt\rlap{\parbox{\lr@titlewidth}{\opheaderfont
-      \begin{tabular*}{\lr@titlewidth}[b]{@{}l@{\extracolsep{\fill}}r@{}}%
+  \def\@oddhead{\hbox to\textwidth{%
+    \vbox to\z@{\vskip-7pt\rlap{\parbox{\lr@headwidth}{\opheaderfont
+      \begin{tabular*}{\lr@headwidth}[b]{@{}l@{\extracolsep{\fill}}r@{}}%
         \lr@titlehead
       \end{tabular*}}}\vss}%
     \hss}}%
