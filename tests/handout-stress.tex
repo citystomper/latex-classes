@@ -196,6 +196,29 @@ zweite Randangabe entstehen.} und in einer Abbildung:
 
 \printbibliography
 
+\section{T19 Querverweise und Teilabbildungen}
+% Subcaptions stay under their subfigure; only the main caption goes into
+% the margin. run.sh checks the line REFCHECK: every reference must name a
+% figure or table, never a section.
+\begin{figure}[h]
+  \centering
+  \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=\linewidth,height=2cm]{example-image-a}
+    \caption{Teil A}
+    \label{fig:teila}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=\linewidth,height=2cm]{example-image-b}
+    \caption{Teil B}
+    \label{fig:teilb}
+  \end{subfigure}
+  \caption{Zwei Teilabbildungen, Untercaptions bleiben unter den Bildern}
+  \label{fig:teile}
+\end{figure}
+REFCHECK \cref{fig:text}, \cref{fig:langcap}, \cref{fig:unten},
+\cref{tab:fn}, \cref{fig:rand}, \cref{tab:rand}, \cref{fig:teile},
+\cref{fig:teilb}. \filler\par
+
 \section{T14 Überlauf am Seitenende}
 % Notes anchored low on the page that cannot all fit below their anchor:
 % they must move up (keeping their order) or on to the next page.

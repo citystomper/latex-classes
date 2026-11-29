@@ -302,16 +302,34 @@
 \newsavebox\lr@capbox
 \newcount\lr@capid
 \NewDocumentCommand\lr@margincaption{o +m}{%
+  % captions of subfigures/subtables stay where they are
+  \ifx\@captype\lr@floatcaptype
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {\lr@margincaptionbox{#1}{#2}}
+  {\IfNoValueTF{#1}{\lr@origcaption{#2}}{\lr@origcaption[#1]{#2}}}}
+\newcommand\lr@margincaptionbox[2]{%
   \global\setbox\lr@capbox\vbox{%
     \lr@marginsetup
     \lr@margincaptionsetup
     \IfNoValueTF{#1}{\lr@origcaption{#2}}{\lr@origcaption[#1]{#2}}%
+    % what a following \label needs: number, link target, counter (for
+    % cleveref's "Abbildung") and caption text (for \nameref)
     \global\let\lr@caplabel\@currentlabel
-    \global\let\lr@capHref\@currentHref}%
+    \global\let\lr@capHref\@currentHref
+    \global\let\lr@capcounter\@currentcounter
+    \global\let\lr@capcref\cref@currentlabel
+    \global\let\lr@capname\@currentlabelname}%
   \let\@currentlabel\lr@caplabel
-  \let\@currentHref\lr@capHref}
+  \let\@currentHref\lr@capHref
+  \let\@currentcounter\lr@capcounter
+  \let\cref@currentlabel\lr@capcref
+  \let\@currentlabelname\lr@capname}
 \newcommand\lr@floatbegin{%
   \global\setbox\lr@capbox\box\voidb@x
+  \let\lr@floatcaptype\@captype
   \let\lr@origcaption\caption
   \let\caption\lr@margincaption
   \setbox\lr@floatbox\vbox\bgroup

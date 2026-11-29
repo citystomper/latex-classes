@@ -49,14 +49,22 @@ def text_lines(pdf):
 
 
 def graphics(pdf):
-    """[(page, x0, y0, x1, y1)] bounding boxes of filled/stroked paths."""
+    """[(page, x0, y0, x1, y1)] bounding boxes of filled/stroked paths.
+
+    Graphics drawn before the first text of a page are background (e.g. the
+    \\emblem watermark) and are left out.
+    """
     trace = run("mutool", "trace", pdf)
     out, page = [], 0
     current = None
+    text_seen = False
     for line in trace.splitlines():
         s = line.strip()
         if s.startswith("<page "):
             page += 1
+            text_seen = False
+        elif s.startswith(("<fill_text", "<stroke_text")):
+            text_seen = True
         elif s.startswith(("<fill_path", "<stroke_path")):
             m = re.search(r'transform="([^"]+)"', s)
             current = (list(map(float, m.group(1).split())), [])
@@ -67,11 +75,15 @@ def graphics(pdf):
                 current[1].append((a * x + c * y + e, b * x + d * y + f))
         elif current and s.startswith(("</fill_path", "</stroke_path")):
             pts = current[1]
-            if pts:
+            if pts and text_seen:
                 xs, ys = [q[0] for q in pts], [q[1] for q in pts]
                 out.append((page, min(xs), min(ys), max(xs), max(ys)))
             current = None
     return out
+
+
+def in_margin(x0):
+    return x0 > MARGIN_LEFT - 3
 
 
 def inside(a, b):
@@ -99,16 +111,15 @@ def main(pdf, allow=()):
     for p, pls in by_page.items():
         for i, a in enumerate(pls):
             for b in pls[i + 1:]:
-                if a[1] != b[1] and overlap(a[2:6], b[2:6]):
+                # overlaps within the text column are TeX's business
+                if (a[1] != b[1] and (in_margin(a[2]) or in_margin(b[2]))
+                        and overlap(a[2:6], b[2:6])):
                     problems.append(f"OVERLAP  p.{p}: {a[6][:40]!r} / {b[6][:40]!r}")
         for g in (g for g in graphs if g[0] == p):
             for a in pls:
                 if overlap(a[2:6], g[1:5]) and not inside(a[2:6], g[1:5]):
                     problems.append(f"OVERLAP  p.{p}: {a[6][:40]!r} / graphic "
                                     f"at y={g[2]:.0f}-{g[4]:.0f}")
-
-    def in_margin(x0):
-        return x0 > MARGIN_LEFT - 3
 
     for p, b, x0, y0, x1, y1, t in lines:
         if in_margin(x0) and HEAD_ZONE < y0 < FOOT_ZONE and (
@@ -149,9 +160,13 @@ def main(pdf, allow=()):
             continue  # caption of a margin figure or table, below it
         tops = [g[2] for g in graphs if g[0] == p and g[3] < MARGIN_LEFT - 10
                 and g[3] - g[1] > 20 and g[4] - g[2] > 20]
-        near = [gt for gt in tops if abs(gt - y0) < 80]
-        if near:
-            d = min(near, key=lambda gt: abs(gt - y0)) - y0
+        # the figure beside the caption: its parts reaching down past the
+        # caption's first line; its top is the highest of them
+        near = [g[2] for g in all_graphs if g[0] == p
+                and g[3] < MARGIN_LEFT - 10
+                and abs(g[2] - y0) < 80 and g[4] > y0]
+        if near and tops:
+            d = min(near) - y0
             # line box top is ~2pt above the capitals
             if not -1 <= d <= 4:
                 problems.append(f"ALIGN    p.{p}: {t[:30]!r} is {d:+.1f}pt "

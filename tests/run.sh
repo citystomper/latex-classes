@@ -48,6 +48,15 @@ for v in first all none full; do
   textcolumn "$OUT/$job.pdf" > "$OUT/$job.txt"
 done
 
+# Cross-references to figures and tables (T19) must not name a section.
+refs=$(pdftotext $OUT/handout-stress.pdf - | tr '\n' ' ' |
+  sed -n 's/.*REFCHECK \([^.]*\)\..*/\1/p')
+case "$refs" in
+  "")           echo "REFS     line REFCHECK not found"; status=1 ;;
+  *Abschnitt*)  echo "REFS     reference to a section: $refs"; status=1 ;;
+  *)            echo "--- references: $refs" ;;
+esac
+
 # The margin options must not change anything in the text column.
 for v in all none full; do
   if ! cmp -s $OUT/handout-stress.txt $OUT/handout-stress-$v.txt; then
