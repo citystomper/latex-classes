@@ -1,4 +1,4 @@
--- lr-margin.lua -- margin column layout for lr-handout.cls (LuaLaTeX).
+-- handout.lua -- margin column layout for handout.cls (LuaLaTeX).
 --
 -- Every piece of margin material (side note, caption, margin figure, ...)
 -- is typeset into a box when it is called and stored here. At the call site
@@ -17,8 +17,8 @@
 --
 -- Copyright (C) 2026 citystomper. LPPL 1.3c or later (see LICENSE).
 
-lrmargin = lrmargin or {}
-local M = lrmargin
+handoutmargin = handoutmargin or {}
+local M = handoutmargin
 
 local USER_ID = 0x4C524D -- "LRM"
 local KIND_ITEM, KIND_BLOCKSTART, KIND_BLOCKEND = 0, 1, 2
@@ -36,7 +36,7 @@ local carried = {}       -- ids of flexible items moved to the next page
 local block_open = false -- a full-width block runs on from the last page
 
 local function warn(msg)
-  texio.write_nl("term and log", "Class lr-handout Warning: " .. msg)
+  texio.write_nl("term and log", "Class handout Warning: " .. msg)
   texio.write_nl("term and log", "")
 end
 

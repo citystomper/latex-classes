@@ -1,15 +1,15 @@
-# Lab Report and Handout Templates
+# LaTeX Classes
 
-LaTeX classes for my university documents, compiled with LuaLaTeX.
+Document classes for my university documents, compiled with LuaLaTeX.
 
-**`lab-report`**, example `main.tex`
+**`lab-report`**, example [`examples/lab-report.tex`](examples/lab-report.tex)
 
 <p>
   <img src="docs/preview-title-page.png" width="49%" alt="Lab report: title page">
   <img src="docs/preview-content-page.png" width="49%" alt="Lab report: content page">
 </p>
 
-**`lr-handout`**, example `handout.tex`
+**`handout`**, example [`examples/handout.tex`](examples/handout.tex)
 
 <p>
   <img src="docs/preview-handout-1.png" width="49%" alt="Handout: first page">

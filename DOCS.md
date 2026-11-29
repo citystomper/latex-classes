@@ -2,7 +2,7 @@
 
 - [Title block](#title-block) (both classes)
 - [lab-report](#lab-report)
-- [lr-handout](#lr-handout)
+- [handout](#handout)
 
 ## Title block
 
@@ -32,7 +32,7 @@ Set in the preamble, printed by `\maketitle`. Anything left out (except `\title`
 |---|---|
 | `\codefile[name]{file}{note}` | code listing with line numbers |
 
-## lr-handout
+## handout
 
 | Option | |
 |---|---|

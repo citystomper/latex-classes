@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the margin column of an lr-handout PDF for layout errors.
+"""Check the margin column of an handout PDF for layout errors.
 
 Usage: python3 -I tests/check-margins.py file.pdf [--allow REGEX ...]
 
@@ -11,7 +11,8 @@ Needs mutool (MuPDF). Reports
   ALIGN     captions not level with the top of their figure,
   ORDER     side notes whose numbers are not in reading order,
   MISSING   side note numbers that do not appear in the margin,
-  WARNING   warnings of the class in the log next to the PDF.
+  WARNING   warnings of the class in the log next to the PDF,
+  EMPTY     no margin material at all (margin layout did not run).
 Exit status 1 if anything was found.
 """
 import re
@@ -19,7 +20,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-# A4 geometry of lr-handout.cls, in pt
+# A4 geometry of handout.cls, in pt
 PAGE_W, PAGE_H = 595.276, 841.89
 MM = 72 / 25.4
 TEXT_LEFT = PAGE_W / 9
@@ -172,12 +173,16 @@ def main(pdf, allow=()):
                 problems.append(f"ALIGN    p.{p}: {t[:30]!r} is {d:+.1f}pt "
                                 f"from the top of its figure")
 
+    # an empty margin column means the margin layout did not run at all
+    if not any(in_margin(ln[2]) for ln in lines):
+        problems.append("EMPTY    no text in the margin column at all")
+
     # warnings of the class in the log next to the PDF (e.g. lost notes)
     log = re.sub(r"\.pdf$", ".log", pdf)
     try:
         text = open(log, encoding="utf-8", errors="replace").read()
         text = re.sub(r"\n(?=[^\n])", " ", text)  # undo the log's line wrapping
-        for w in re.findall(r"Class lr-handout Warning: (.*?)(?:\.|  )", text):
+        for w in re.findall(r"Class handout Warning: (.*?)(?:\.|  )", text):
             if not any(re.search(a, w) for a in allow):
                 problems.append(f"WARNING  {w.strip()}")
     except OSError:

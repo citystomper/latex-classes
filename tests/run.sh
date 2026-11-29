@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the stress test of lr-handout.cls and checks its margin column,
+# Builds the stress test of handout.cls and checks its margin column,
 # once per citation option. Run from anywhere: sh tests/run.sh
 # Needs lualatex, biber, pdftotext and mutool (MuPDF). BIBER=/path/to/biber
 # overrides the biber that is used.
@@ -11,7 +11,7 @@ mkdir -p $OUT
 
 # build <jobname> <class options>
 build() {
-  pre="\\PassOptionsToClass{$2}{lr-handout}\\input{tests/handout-stress.tex}"
+  pre="\\PassOptionsToClass{$2}{handout}\\input{tests/handout-stress.tex}"
   latex() {
     lualatex -interaction=nonstopmode -halt-on-error \
       -output-directory=$OUT -jobname="$1" "$pre" > /dev/null ||
@@ -47,6 +47,15 @@ for v in first all none full; do
     status=1
   textcolumn "$OUT/$job.pdf" > "$OUT/$job.txt"
 done
+
+# The examples, built in their own folder as a user would.
+for ex in lab-report handout; do
+  (cd examples && latexmk -interaction=nonstopmode -halt-on-error \
+     "$ex.tex" > /dev/null 2>&1) ||
+    { echo "LaTeX error in examples/$ex.tex"; status=1; }
+done
+echo "--- examples/handout.tex"
+python3 -I tests/check-margins.py examples/handout.pdf || status=1
 
 # Cross-references to figures and tables (T19) must not name a section.
 refs=$(pdftotext $OUT/handout-stress.pdf - | tr '\n' ' ' |
