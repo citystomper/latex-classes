@@ -1,0 +1,256 @@
+% !TeX program = lualatex
+% Example handout for lr-handout.cls. Every section shows one group of
+% features and explains in its own text how to use them.
+%
+% Class options (all optional):
+%   margintoc              table of contents in the margin, beside the
+%                          title
+%   margincites=first      reference in the margin at the first citation of
+%              =all        a source (default), at every citation, or
+%              =none       never
+%   margincitestyle=short  short reference in the margin (default), or
+%                  =full   the full entry as in the bibliography
+\documentclass[margintoc]{lr-handout}
+
+% ---- Title -------------------------------------------------------------------
+% Same commands as in lab-report; anything left out is not printed.
+% \logo{assets/logos/placeholder-logo} % top of the margin column
+\emblem[width=0.85\paperwidth, color=black!2, right=0.23, bottom=0.1]{assets/lmu-siegel}
+\infoline{\textit{Proseminar Typografie}, Sitzung 3}
+\date{\today}
+\documenttype{HANDOUT}
+\title[Beispiel-Handout]{Text mit Randspalte}
+\subtitle{Alle Funktionen von \texttt{lr-handout} an einem Beispiel}
+\author[1]{Vorname Nachname}
+\affiliation[1]{Fakultät für Physik, Ludwig-Maximilians-Universität München}
+
+\addbibresource{handout.bib}
+
+% Only for this example: \cmd{name} prints \name in typewriter font.
+\newcommand\cmd[1]{\texttt{\textbackslash#1}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Dieses Handout führt alle Funktionen der Klasse \texttt{lr-handout} vor
+und erklärt sie zugleich. Der Text steht in einer schmalen Spalte, daneben
+liegt eine Randspalte für Anmerkungen, Abbildungen, Beschriftungen und
+Quellen. Das Layout ist von den Handouts Edward Tuftes
+inspiriert~\cite{tufte_visual_2001}.
+\end{abstract}
+
+\section{Aufbau der Seite}
+
+Die Textspalte ist etwa \qty{107}{\milli\metre} breit, das sind 65 bis 70
+Zeichen pro Zeile, ein angenehmes Maß zum Lesen~\cite{bringhurst_elements_2012}.
+Rechts daneben liegt die Randspalte. Titel, Kopf- und Fußzeile, breite
+Abbildungen und das Literaturverzeichnis reichen über beide Spalten.
+
+Das Inhaltsverzeichnis im Rand setzt die Klassenoption
+\texttt{margintoc} automatisch neben den Titel, seine Überschrift auf
+Höhe der Titelzeile. Ein großes Logo, das bis dorthin reicht, schiebt es
+nach unten. Mit \cmd{margintoc} lässt es sich auch von Hand an eine
+andere Stelle setzen.
+
+Alles in der Randspalte wird beim Ausgeben jeder Seite neu angeordnet:
+Nichts überlappt, Beschriftungen bleiben neben ihrer Abbildung, und was
+nicht mehr auf die Seite passt, wandert auf die nächste. Dafür wird das
+Dokument mit LuaLaTeX übersetzt.
+
+\section{Notizen im Rand}
+
+\cmd{sidenote}\texttt{\{Text\}} setzt eine nummerierte Anmerkung in den
+Rand, auf die Höhe der Zeile, in der sie steht.\sidenote{Das ist eine
+Sidenote. Sie teilt sich die Nummerierung mit den Fußnoten.} Fußnoten
+gibt es in dieser Klasse nicht am Seitenende: \cmd{footnote} macht
+ebenfalls eine Sidenote daraus.\footnote{Diese Anmerkung wurde mit
+\cmd{footnote} geschrieben.}
+
+\cmd{marginnote}\texttt{\{Text\}} setzt eine Anmerkung ohne
+Nummer.\marginnote{Eine Randnotiz ohne Nummer, etwa für einen Merksatz
+oder einen kurzen Hinweis.} Beide Befehle nehmen in eckigen Klammern einen
+Versatz: \cmd{sidenote}\texttt{[-1ex]\{…\}} rückt die Anmerkung ein
+Stück nach oben, positive Werte rücken sie nach unten.
+
+Stehen mehrere Anmerkungen dicht beieinander,\sidenote{Erste von drei
+Anmerkungen in derselben Zeile.} rücken sie\sidenote{Zweite.}
+untereinander, in der Reihenfolge des Textes.\sidenote{Dritte. Am
+Seitenende werden Anmerkungen nach oben geschoben, damit sie auf der Seite
+bleiben.} Anmerkungen funktionieren auch in Listen, Tabellen und
+Abbildungen:
+\begin{itemize}
+  \item Ein Listenpunkt mit Anmerkung.\sidenote{Anmerkung aus einer Liste.}
+  \item Ein zweiter Punkt ohne.
+\end{itemize}
+
+\section{Abbildungen und Tabellen}
+
+\subsection{In der Textspalte}
+
+Abbildungen und Tabellen in der Textspalte werden wie gewohnt mit
+\texttt{figure} und \texttt{table} gesetzt. Die Beschriftung
+(\cmd{caption}) steht im Rand, oben bündig mit der Abbildung, wie in
+\cref{fig:schwingung}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm, y=1.2cm]
+    \draw[->, black!60] (0,0) -- (8.6,0) node[below left, black] {$t$};
+    \draw[->, black!60] (0,-1.15) -- (0,1.25) node[below left, black] {$x$};
+    \draw[linkblue, thick, domain=0:8.4, samples=200, smooth]
+      plot (\x, {exp(-0.25*\x)*cos(3*\x r)});
+    \draw[black!40, dashed, domain=0:8.4, samples=50]
+      plot (\x, {exp(-0.25*\x)}) plot (\x, {-exp(-0.25*\x)});
+  \end{tikzpicture}
+  \caption{Gedämpfte Schwingung $x(t) = \mathrm{e}^{-\gamma t}\cos\omega t$
+    mit Einhüllender (gestrichelt)}
+  \label{fig:schwingung}
+\end{figure}
+
+Teilabbildungen mit \texttt{subfigure} behalten ihre Unterbeschriftung
+unter dem Teilbild, nur die gemeinsame Beschriftung wandert in den Rand
+(\cref{fig:teile}).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.45\linewidth}
+    \centering
+    \begin{tikzpicture}
+      \fill[linkblue!25] (0,0) rectangle (2.5,1.6);
+      \draw[linkblue] (0,0) rectangle (2.5,1.6);
+    \end{tikzpicture}
+    \caption{Rechteck}
+    \label{fig:rechteck}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.45\linewidth}
+    \centering
+    \begin{tikzpicture}
+      \fill[linkblue!25] (0,0) circle (0.8);
+      \draw[linkblue] (0,0) circle (0.8);
+    \end{tikzpicture}
+    \caption{Kreis}
+    \label{fig:kreis}
+  \end{subfigure}
+  \caption{Zwei Teilabbildungen; \cref{fig:kreis} lässt sich auch
+    einzeln referenzieren}
+  \label{fig:teile}
+\end{figure}
+
+Tabellen funktionieren genauso; \cref{tab:konstanten} hat ihre
+Beschriftung ebenfalls im Rand.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{lS[table-format=1.6e2]l}
+    \toprule
+    Größe & {Wert} & Einheit \\
+    \midrule
+    Elementarladung $e$        & 1.602177e-19 & \unit{\coulomb} \\
+    Planck-Konstante $h$       & 6.626070e-34 & \unit{\joule\second} \\
+    Boltzmann-Konstante $k_B$  & 1.380649e-23 & \unit{\joule\per\kelvin} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Einige Naturkonstanten, gerundet}
+  \label{tab:konstanten}
+\end{table}
+
+\subsection{In der Randspalte}
+
+Kleine Abbildungen und Tabellen können ganz in den Rand: mit
+\texttt{marginfigure} und \texttt{margintable}. Ihre Oberkante steht auf
+Höhe der Zeile, in der die Umgebung beginnt, wie bei \cref{fig:gauss}.
+\begin{marginfigure}
+  \centering
+  \begin{tikzpicture}[x=0.55cm, y=2.2cm]
+    \draw[->, black!60] (-3.3,0) -- (3.4,0) node[below left, black] {$x$};
+    \draw[linkblue, thick, domain=-3.2:3.2, samples=100, smooth]
+      plot (\x, {exp(-\x*\x/2)});
+  \end{tikzpicture}
+  \caption{Normalverteilung}
+  \label{fig:gauss}
+\end{marginfigure}
+Auch sie nehmen einen Versatz in eckigen Klammern,
+\verb|\begin{marginfigure}[2ex]|.
+\begin{margintable}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    $n$ & $n!$ \\
+    \midrule
+    5  & 120 \\
+    10 & 3628800 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fakultäten}
+  \label{tab:fakultaet}
+\end{margintable}
+\Cref{tab:fakultaet} steht ebenfalls im Rand.
+
+\subsection{Über die volle Breite}
+
+\texttt{figure*} und \texttt{table*} reichen über Text- und Randspalte;
+die Beschriftung steht dann darunter (\cref{fig:breit}). Neben breiten
+Abbildungen bleibt der Rand frei.
+
+\begin{figure*}[htbp]
+  \centering
+  \begin{tikzpicture}[x=0.72cm, y=0.9cm]
+    \draw[->, black!60] (0,0) -- (21.6,0) node[below left, black] {$t$};
+    \draw[->, black!60] (0,-1.15) -- (0,1.25) node[below left, black] {$x$};
+    \draw[linkblue, thick, domain=0:21.2, samples=400, smooth]
+      plot (\x, {sin(1.5*\x r)*sin(0.15*\x r)});
+  \end{tikzpicture}
+  \caption{Schwebung über die volle Breite: zwei Schwingungen mit leicht
+    verschiedener Frequenz überlagert}
+  \label{fig:breit}
+\end{figure*}
+
+\section{Text über die volle Breite}
+
+\begin{fullwidth}
+Die Umgebung \texttt{fullwidth} setzt Text über Text- und Randspalte, etwa
+für eine längere Herleitung, eine breite Gleichung oder einen Absatz, der
+mehr Platz braucht. Anmerkungen aus einem breiten Absatz\sidenote{Diese
+Anmerkung stammt aus dem breiten Absatz.} weichen unter ihn aus, denn neben
+breitem Text ist der Rand gesperrt.
+\end{fullwidth}
+
+Danach geht es in der schmalen Spalte weiter.
+
+\section{Formeln, Einheiten und Code}
+
+Gleichungen werden nach Abschnitten nummeriert und mit \cmd{cref}
+referenziert, wie die Schwingungsgleichung~\eqref{eq:schwingung}:
+\begin{equation}
+  \ddot{x} + 2\gamma\dot{x} + \omega_0^2 x = 0 .
+  \label{eq:schwingung}
+\end{equation}
+Zahlen und Einheiten setzt \texttt{siunitx}, etwa
+\qty{9.81(2)}{\metre\per\second\squared} oder \qtyrange{20}{25}{\celsius}.
+Quellcode bindet \cmd{codefile} mit Zeilennummern ein:
+
+\codefile{code/fitting.py}{Gewichtete Geradenanpassung}
+
+\section{Zitieren}
+
+Zitiert wird wie gewohnt mit \cmd{cite}, \cmd{parencite} oder
+\cmd{textcite}. Im Text steht die Nummer, im Rand die Kurzangabe der
+Quelle~\cite{knuth_texbook_1984}: erster Autor, Titel und Jahr. Mit der
+Voreinstellung \texttt{margincites=first} geschieht das nur beim ersten
+Zitat einer Quelle; ein zweites Zitat von
+\textcite{tufte_visual_2001} bringt keine weitere Angabe in den Rand.
+
+Die Klassenoption \texttt{margincites=all} setzt die Quelle bei jedem Zitat
+in den Rand, \texttt{margincites=none} nie. \cmd{sidecite} setzt sie in
+jedem Fall dorthin~\sidecite{jaynes_probability_2003}, mit Seitenangabe
+wie bei \cmd{cite}: \verb|\sidecite[S.~12]{…}|. Mit
+\texttt{margincitestyle=full} steht im Rand der vollständige Eintrag statt
+der Kurzangabe.
+
+Das Literaturverzeichnis am Ende ist freiwillig: \cmd{printbibliography}
+setzt es, über die volle Breite.
+
+\printbibliography
+
+\end{document}

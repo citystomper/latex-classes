@@ -12,3 +12,6 @@
 .DS_Store
 *.bcf
 *.run.xml
+
+tests/build/
+__pycache__/

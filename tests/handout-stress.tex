@@ -1,0 +1,270 @@
+% !TeX program = lualatex
+% Stress test for lr-handout.cls: provokes every hard case of the margin
+% column. Build and check from the repository root with:  sh tests/run.sh
+% Each case is a \section "Tn ..." so findings can be located.
+\documentclass[margintoc]{lr-handout}
+
+% a large logo reaching into the text area: the margin contents must go
+% below it
+\logo[height=3cm]{example-image-1x1}
+\infoline{\textit{Stresstest}, lr-handout.cls}
+\date{\today}
+\documenttype{HANDOUT}
+\title[Stresstest]{Stresstest der Randspalte}
+\subtitle{Jeder Abschnitt provoziert einen schwierigen Fall}
+\author{Vorname Nachname}
+
+\addbibresource{references.bib}
+\addbibresource{tests/stress.bib}
+\usepackage{blindtext}
+
+% Short filler paragraph of a fixed length, independent of blindtext.
+\newcommand\filler{Dies ist Fülltext, damit der Absatz mehrere Zeilen lang
+  wird und die Randnotizen eine Bezugszeile haben. Er wiederholt sich, hat
+  aber keine weitere Bedeutung für den Test. }
+\newcommand\para{\filler\filler\filler\par}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Abstract mit einer Randnotiz\sidenote{Notiz im Abstract: steht vor dem
+Inhaltsverzeichnis im Rand.} vor der ersten Überschrift.
+\end{abstract}
+
+\section{T1 Einfache Sidenotes}
+\filler Hier steht eine Sidenote\sidenote{Kurze Notiz.} mitten im Satz.
+\filler Eine Fußnote wird ebenfalls zur Sidenote.\footnote{Ich war eine
+\texttt{\textbackslash footnote}.} Und eine Randnotiz ohne
+Nummer.\marginnote{Unnummerierte Randnotiz.} \filler
+
+\section{T2 Viele Notizen dicht hintereinander}
+Eins\sidenote{Erste von zehn Notizen auf engem Raum.}
+zwei\sidenote{Zweite Notiz, etwas länger, damit sie zwei oder drei
+Zeilen im Rand belegt und die nächste nach unten schiebt.}
+drei\sidenote{Dritte.} vier\sidenote{Vierte Notiz.}
+fünf\sidenote{Fünfte Notiz mit etwas mehr Text, der umbrochen werden muss,
+weil die Randspalte schmal ist.} sechs\sidenote{Sechste.}
+sieben\sidenote{Siebte Notiz.} acht\sidenote{Achte Notiz, wieder etwas
+länger, um Platz zu verbrauchen.} neun\sidenote{Neunte.}
+zehn\sidenote{Zehnte und letzte Notiz der Reihe.} \filler\par
+\para
+
+\section{T3 Lange Notiz am Seitenende}
+\para\para\para
+Hier kommt eine sehr lange Notiz.\sidenote{Diese Notiz ist absichtlich
+sehr lang. \blindtext} \filler\par
+\para
+
+\section{T4 Randabbildung neben Sidenote}
+\filler Eine Sidenote\sidenote{Notiz direkt vor einer Randabbildung.}
+und gleich danach eine Randabbildung.
+\begin{marginfigure}
+  \includegraphics[width=\linewidth]{example-image-a}
+  \caption{Eine Abbildung in der Randspalte}
+  \label{fig:rand}
+\end{marginfigure}
+Danach noch eine Sidenote\sidenote{Notiz nach der Randabbildung.} und ein
+Verweis auf \cref{fig:rand}. \filler
+\begin{margintable}
+  \begin{tabular}{@{}lr@{}}
+    \toprule a & 1 \\ b & 2 \\ \bottomrule
+  \end{tabular}
+  \caption{Tabelle im Rand}
+  \label{tab:rand}
+\end{margintable}
+Und eine Randtabelle (\cref{tab:rand}). \filler\par
+
+\section{T5 Abbildung im Text mit Caption im Rand}
+\filler Notiz direkt vor der Abbildung.\sidenote{Kollidiert diese Notiz mit
+der Caption der folgenden Abbildung?}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.8\linewidth]{example-image-b}
+  \caption{Abbildung in der Textspalte, Caption im Rand, oben bündig mit
+  dem Bild}
+  \label{fig:text}
+\end{figure}
+Direkt nach der Abbildung eine Notiz.\sidenote{Notiz direkt nach der
+Abbildung.} Verweis: \cref{fig:text}. \filler\par
+
+\section{T6 Caption länger als die Abbildung}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.4\linewidth,height=1.5cm]{example-image}
+  \caption{Diese Caption ist absichtlich viel länger als die Abbildung
+  hoch ist. Sie muss Platz nach unten bekommen, damit der folgende Text
+  nicht in sie hineinläuft, und die nächste Randnotiz muss darunter
+  landen. Noch ein Satz, damit es wirklich lang wird}
+  \label{fig:langcap}
+\end{figure}
+Text direkt nach der Abbildung.\sidenote{Notiz direkt nach der Abbildung
+mit langer Caption.} \filler\par
+
+\section{T7 Gleitobjekt oben auf der Seite}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=.7\linewidth,height=3cm]{example-image-c}
+  \caption{Abbildung oben auf der Seite ([t])}
+\end{figure}
+\filler Eine Notiz\sidenote{Notiz auf derselben Seite wie eine Abbildung
+oben.} \filler\par
+
+\section{T8 Fußnoten in Tabelle und Minipage}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lr}
+    \toprule
+    Größe & Wert\footnote{Fußnote in einer Tabelle.} \\
+    \midrule
+    $a$ & 1 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Tabelle mit Fußnote im Tabellenkopf}
+  \label{tab:fn}
+\end{table}
+\filler\par
+\noindent\begin{minipage}{.6\linewidth}
+  Text in einer Minipage mit Notiz.\sidenote{Notiz aus einer Minipage.}
+\end{minipage}\par
+\filler\par
+
+\section{T9 Volle Breite}
+\filler Notiz vor dem breiten Absatz.\sidenote{Notiz direkt vor
+\texttt{fullwidth}.}
+\begin{fullwidth}
+  Dieser Absatz läuft über die volle Breite, also über Text- und
+  Randspalte. \filler\filler Eine Notiz hier drin\sidenote{Notiz aus
+  \texttt{fullwidth}: darf nicht neben dem breiten Text stehen.} muss
+  nach unten ausweichen. \filler
+\end{fullwidth}
+\filler\par
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=\linewidth,height=3cm]{example-image-a}
+  \caption{Abbildung über die volle Breite}
+\end{figure*}
+\filler\par
+
+\section{T10 Quellen im Rand}
+\filler Wie in der Literatur beschrieben\sidecite{zinth_optik_2018}, gilt
+das. Mit Seitenangabe\sidecite[S.~12]{zinth_optik_2018}. \filler\par
+
+\section{T11 Notizen in Listen und nach Gleichungen}
+\begin{itemize}
+  \item Punkt mit Notiz.\sidenote{Notiz aus einem Listenpunkt.}
+  \item Zweiter Punkt.
+\end{itemize}
+\begin{equation}
+  E = mc^2 \label{eq:emc}
+\end{equation}
+Direkt nach der Gleichung\sidenote{Notiz nach einer Gleichung.} geht es
+weiter. \filler\par
+
+\section{T12 Viele Seiten mit vielen Notizen}
+\newcount\loopi \loopi=0
+\loop\ifnum\loopi<40
+  \advance\loopi 1
+  Absatz \the\loopi.\sidenote{Notiz Nummer \the\loopi\ in der Schleife.}
+  \filler\par
+\repeat
+
+\section{T18 Zitate}
+% With margincites=first (default) each source appears in the margin once.
+Ein Autor~\cite{solo}, zwei Autoren~\cite{zinth_optik_2018}, drei
+Autoren~\cite{three}, \enquote{and others}~\cite{others}, ohne
+Autor~\cite{noauthor}, nur Herausgeberin~\cite{editor} und ein langer
+Titel~\cite{longtitle}. \filler\par
+Zweites Zitat derselben Quelle~\cite{solo}: im Rand nur bei
+\texttt{margincites=all}. Mehrere auf einmal~\cite{solo,three,others},
+mit Seitenangabe~\cite[S.~12]{zinth_optik_2018}, als
+\texttt{\textbackslash parencite}~\parencite{three} und als
+\texttt{\textbackslash textcite}: \textcite{solo}. Erzwungen im
+Rand~\sidecite{three} und mit Seitenangabe~\sidecite[S.~3]{solo}.
+\filler\par
+Zitat in einer Sidenote\sidenote{Siehe \cite{longtitle}; hier darf keine
+zweite Randangabe entstehen.} und in einer Abbildung:
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.5\linewidth,height=2cm]{example-image-c}
+  \caption{Abbildung mit Zitat in der Caption~\cite{editor}}
+\end{figure}
+\begin{fullwidth}
+  Erzwungenes Zitat in einem breiten Absatz~\sidecite{noauthor}: die
+  Angabe muss unter den Block ausweichen. \filler\filler
+\end{fullwidth}
+\filler\par
+
+\printbibliography
+
+\section{T19 Querverweise und Teilabbildungen}
+% Subcaptions stay under their subfigure; only the main caption goes into
+% the margin. run.sh checks the line REFCHECK: every reference must name a
+% figure or table, never a section.
+\begin{figure}[h]
+  \centering
+  \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=\linewidth,height=2cm]{example-image-a}
+    \caption{Teil A}
+    \label{fig:teila}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=\linewidth,height=2cm]{example-image-b}
+    \caption{Teil B}
+    \label{fig:teilb}
+  \end{subfigure}
+  \caption{Zwei Teilabbildungen, Untercaptions bleiben unter den Bildern}
+  \label{fig:teile}
+\end{figure}
+REFCHECK \cref{fig:text}, \cref{fig:langcap}, \cref{fig:unten},
+\cref{tab:fn}, \cref{fig:rand}, \cref{tab:rand}, \cref{fig:teile},
+\cref{fig:teilb}. \filler\par
+
+\section{T14 Überlauf am Seitenende}
+% Notes anchored low on the page that cannot all fit below their anchor:
+% they must move up (keeping their order) or on to the next page.
+\clearpage
+\vspace*{.72\textheight}
+Vier lange Notizen weit unten.\sidenote{Überlauf eins. \filler}
+\sidenote{Überlauf zwei. \filler\filler}
+\sidenote{Überlauf drei. \filler\filler}
+\sidenote{Überlauf vier. \filler\filler\filler} \filler\par
+\para
+
+\section{T15 Notiz höher als der Rand}
+Diese Notiz passt auf keine Seite.\sidenote{Viel zu lang, etwa
+anderthalb Randspalten: \Blindtext\blindtext} Sie wird an einer Zeilengrenze
+geteilt und auf der nächsten Seite fortgesetzt.
+\filler\par
+\para
+
+\section{T16 Abbildung unten auf der Seite}
+\begin{figure}[b]
+  \centering
+  \includegraphics[width=.6\linewidth,height=4cm]{example-image-b}
+  \caption{Abbildung unten auf der Seite ([b]) mit einer Caption, die
+  einige Zeilen lang ist und nicht über den Rand hinauslaufen darf}
+  \label{fig:unten}
+\end{figure}
+\para
+Notiz in der Nähe\sidenote{Diese Notiz darf nicht in die Caption der
+Abbildung unten laufen. \filler} der Abbildung unten. \filler\par
+\para\para
+
+\section{T17 Volle Breite über einen Seitenumbruch}
+\filler Notiz kurz vor dem Block.\sidenote{Notiz vor dem langen Block.}
+\begin{fullwidth}
+  \para\para\para\para\para\para\para\para
+  Mitten im langen Block.\sidenote{Notiz aus dem langen Block.}
+  \para\para\para\para\para\para
+\end{fullwidth}
+Nach dem Block.\sidenote{Notiz nach dem langen Block.} \filler\par
+
+\section{T13 Notiz im letzten Absatz}
+% The last notes do not fit on the last page: the class must add a page
+% instead of losing them (one expected warning).
+Ende des Dokuments.\sidenote{Letzte Notiz im Dokument. \blindtext}
+\sidenote{Allerletzte Notiz. \blindtext}
+
+\end{document}
