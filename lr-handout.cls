@@ -15,8 +15,7 @@
 % ============================================================================
 % Class options (key=value):
 %   margintoc              table of contents in the margin, level with
-%                          the title, or with the first \section if there
-%                          is a logo
+%                          the title (below a large logo)
 %   margincites=first      reference in the margin at the first citation
 %                          of a source (default),
 %              =all        at every citation,
@@ -79,6 +78,14 @@
 % so the logo sits at the top of the margin column.
 \renewcommand\lr@headwidth{\lr@fullwidth}
 \renewcommand\lr@logomaxwidth{\marginparwidth}
+% The logo marks its height as blocked for the margin column (section 4),
+% so that a large logo reaching into the text area pushes margin material
+% below it.
+\let\lr@includelogo@\lr@includelogo
+\renewcommand\lr@includelogo{%
+  \vbox{\directlua{lrmargin.blockstart()}%
+    \hbox{\lr@includelogo@}%
+    \directlua{lrmargin.blockend()}}}
 
 % ============================================================================
 %  3. Running heads
@@ -394,17 +401,17 @@
     \etocsettocstyle{}{}%
     \etocsetstyle{section}{}{}{\lr@margintocentry}{}%
     \tableofcontents}}
-% With the option margintoc the heading of the contents is level with
-% the title if there is no logo (which would take the top of the margin),
-% else with the first \section.
+% With the option margintoc the heading of the contents is level with the
+% title; a logo reaching down that far pushes it below (see the margin
+% column). Without \maketitle it goes beside the first \section instead.
+\newif\iflr@tocplaced
+\newcommand\lr@placetoc{%
+  \iflr@tocplaced\else\global\lr@tocplacedtrue\margintoc\fi}
 \iflr@margintoc
-  \AtBeginDocument{%
-    \ifx\lr@logo\@empty
-      \def\lr@titlehook{\leavevmode\margintoc}%
-    \else
-      % the first paragraph a \section starts is its heading
-      \AddToHookNext{cmd/section/before}{\AddToHookNext{para/begin}{\margintoc}}%
-    \fi}
+  \renewcommand\lr@titlehook{\leavevmode\lr@placetoc}
+  % the first paragraph a \section starts is its heading
+  \AddToHook{begindocument/end}{%
+    \AddToHookNext{cmd/section/before}{\AddToHookNext{para/begin}{\lr@placetoc}}}
 \fi
 
 % ============================================================================

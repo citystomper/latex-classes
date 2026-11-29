@@ -126,8 +126,8 @@ def main(pdf, allow=()):
                 y0 < BODY_TOP - TOL or y1 > BODY_BOTTOM + TOL):
             problems.append(f"OVERFLOW p.{p}: {t[:40]!r} at y={y0:.0f}-{y1:.0f}")
     for p, x0, y0, x1, y1 in graphs:
-        # graphics wholly above the text area belong to the title head
-        if in_margin(x0) and y1 > BODY_TOP and (
+        # graphics starting in the head belong to the title head (logo)
+        if in_margin(x0) and y0 > HEAD_ZONE and (
                 y0 < BODY_TOP - TOL or y1 > BODY_BOTTOM + TOL):
             problems.append(f"OVERFLOW p.{p}: graphic at y={y0:.0f}-{y1:.0f}")
 
